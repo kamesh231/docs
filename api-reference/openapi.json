@@ -1,216 +1,1988 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "OpenAPI Plant Store",
-    "description": "A sample API that uses a plant store as an example to demonstrate features in the OpenAPI specification",
-    "license": {
-      "name": "MIT"
-    },
-    "version": "1.0.0"
-  },
-  "servers": [
-    {
-      "url": "http://sandbox.mintlify.com"
-    }
-  ],
-  "security": [
-    {
-      "bearerAuth": []
-    }
-  ],
+  "openapi": "3.0.0",
   "paths": {
-    "/plants": {
+    "/api/v1/roles": {
       "get": {
-        "description": "Returns all plants from the system that the user has access to",
+        "operationId": "RolesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of all roles retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all roles",
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Super Admin"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "admin@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "SecurePass123"
+                  },
+                  "mobile": {
+                    "type": "string",
+                    "example": "+91-9966966858",
+                    "description": "Required for super_admin role"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password",
+                  "mobile"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Super admin user registered successfully"
+          },
+          "400": {
+            "description": "Email already registered or validation error"
+          }
+        },
+        "summary": "Register a new super admin user (with password)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "test@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Admin123"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        },
+        "summary": "Login and get JWT token (super admin only)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "post": {
+        "operationId": "UsersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_id": {
+                    "type": "number",
+                    "example": 2,
+                    "description": "2 = Admin, 3 = Member (super_admin is created via /auth/register)"
+                  },
+                  "team_id": {
+                    "type": "number",
+                    "example": 10
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "john@example.com",
+                    "nullable": true,
+                    "description": "Optional"
+                  },
+                  "mobile": {
+                    "type": "string",
+                    "example": "+91-9876543210",
+                    "description": "Required for super_admin/admin/member. Must be unique within the team."
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "John Doe"
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "active"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                  }
+                },
+                "required": [
+                  "role_id",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new user (admin or member - no password required)",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all users",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
         "parameters": [
           {
-            "name": "limit",
-            "in": "query",
-            "description": "The maximum number of results to return",
+            "name": "id",
+            "required": true,
+            "in": "path",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "number"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Plant response",
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get user by ID",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "operationId": "UsersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an existing user by ID",
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a user by ID",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/availability": {
+      "get": {
+        "operationId": "UsersController_getUserAvailability",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Date in YYYY-MM-DD format",
+            "schema": {
+              "example": "2025-11-13",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Availability retrieved successfully"
+          },
+          "400": {
+            "description": "Missing or invalid date parameter"
+          },
+          "404": {
+            "description": "User not found or no availability data"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get user availability for a specific date",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/teams": {
+      "post": {
+        "operationId": "TeamsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Engineering Team"
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "active"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                  }
+                },
+                "required": [
+                  "name",
+                  "status",
+                  "timezone"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Team created successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new team",
+        "tags": [
+          "Teams"
+        ]
+      },
+      "get": {
+        "operationId": "TeamsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all teams",
+        "tags": [
+          "Teams"
+        ]
+      }
+    },
+    "/api/v1/teams/{id}": {
+      "get": {
+        "operationId": "TeamsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get team by ID",
+        "tags": [
+          "Teams"
+        ]
+      },
+      "put": {
+        "operationId": "TeamsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update existing team by ID (PUT)",
+        "tags": [
+          "Teams"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete team by ID",
+        "tags": [
+          "Teams"
+        ]
+      }
+    },
+    "/api/v1/teams/{teamId}/services": {
+      "get": {
+        "operationId": "TeamsController_findTeamServices",
+        "parameters": [
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all services under a specific team",
+        "tags": [
+          "Teams"
+        ]
+      }
+    },
+    "/api/v1/teams/{teamId}/bookings": {
+      "get": {
+        "operationId": "TeamsController_getTeamBookings",
+        "parameters": [
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "start",
+            "required": true,
+            "in": "query",
+            "description": "Start date in ISO format (UTC)",
+            "schema": {
+              "example": "2025-11-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "required": true,
+            "in": "query",
+            "description": "End date in ISO format (UTC)",
+            "schema": {
+              "example": "2025-11-07T23:59:59Z",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bookings retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all bookings for a team within a date range",
+        "tags": [
+          "Teams"
+        ]
+      }
+    },
+    "/api/v1/services": {
+      "post": {
+        "operationId": "ServicesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Consultation"
+                  },
+                  "durationMinutes": {
+                    "type": "number",
+                    "example": 30,
+                    "description": "Optional. Defaults to 30 minutes if not provided."
+                  },
+                  "meetingMode": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline",
+                      "in-store"
+                    ]
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "users": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "example": [
+                      1,
+                      2
+                    ]
+                  }
+                },
+                "required": [
+                  "teamId",
+                  "name",
+                  "meetingMode",
+                  "active"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Service created successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new service",
+        "tags": [
+          "Services"
+        ]
+      },
+      "get": {
+        "operationId": "ServicesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all services",
+        "tags": [
+          "Services"
+        ]
+      }
+    },
+    "/api/v1/services/{id}": {
+      "get": {
+        "operationId": "ServicesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get service by ID",
+        "tags": [
+          "Services"
+        ]
+      },
+      "put": {
+        "operationId": "ServicesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Consultation"
+                  },
+                  "durationMinutes": {
+                    "type": "number",
+                    "example": 30,
+                    "description": "Optional. Defaults to 30 minutes if not provided."
+                  },
+                  "meetingMode": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline",
+                      "in-store"
+                    ]
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "users": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "example": [
+                      1,
+                      2
+                    ]
+                  }
+                },
+                "required": [
+                  "teamId",
+                  "name",
+                  "meetingMode",
+                  "active"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Service updated successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update service by ID",
+        "tags": [
+          "Services"
+        ]
+      },
+      "delete": {
+        "operationId": "ServicesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete service by ID",
+        "tags": [
+          "Services"
+        ]
+      }
+    },
+    "/api/v1/services/{id}/available-times": {
+      "get": {
+        "operationId": "ServicesController_getAvailableTimes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Date in YYYY-MM-DD format",
+            "schema": {
+              "example": "2025-11-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available time slots retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Plant"
+                  "type": "object",
+                  "properties": {
+                    "serviceId": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "serviceName": {
+                      "type": "string",
+                      "example": "Consultation"
+                    },
+                    "date": {
+                      "type": "string",
+                      "example": "2025-11-01"
+                    },
+                    "durationMinutes": {
+                      "type": "number",
+                      "example": 30
+                    },
+                    "availableTimes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "example": [
+                        "2025-11-01T09:00:00+05:30",
+                        "2025-11-01T09:30:00+05:30",
+                        "2025-11-01T10:00:00+05:30"
+                      ],
+                      "description": "Available time slots in team timezone with offset"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "example": "Asia/Kolkata",
+                      "description": "Team timezone - all times are displayed in this timezone"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "store-hours",
+                        "user-availability"
+                      ],
+                      "example": "store-hours",
+                      "description": "Indicates whether slots are based on store hours or user availability"
+                    }
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Date parameter is required"
+          },
+          "404": {
+            "description": "Service not found"
           }
-        }
-      },
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get available time slots for a service on a specific date",
+        "tags": [
+          "Services"
+        ]
+      }
+    },
+    "/api/v1/availabilities": {
       "post": {
-        "description": "Creates a new plant in the store",
+        "operationId": "AvailabilitiesController_create",
+        "parameters": [],
         "requestBody": {
-          "description": "Plant to add to the store",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewPlant"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "plant response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Plant"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                  },
+                  "hours": {
+                    "type": "object",
+                    "example": {
+                      "mon": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "tue": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "wed": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "thu": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "fri": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ]
+                    }
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "example": "2025-12-25"
+                        },
+                        "closed": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "timezone",
+                  "hours"
+                ]
               }
             }
           }
-        }
+        },
+        "responses": {
+          "201": {
+            "description": "Availability created successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new availability",
+        "tags": [
+          "Availabilities"
+        ]
+      },
+      "get": {
+        "operationId": "AvailabilitiesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Availabilities retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all availabilities",
+        "tags": [
+          "Availabilities"
+        ]
       }
     },
-    "/plants/{id}": {
-      "delete": {
-        "description": "Deletes a single plant based on the ID supplied",
+    "/api/v1/availabilities/{id}": {
+      "get": {
+        "operationId": "AvailabilitiesController_findOne",
         "parameters": [
           {
             "name": "id",
-            "in": "path",
-            "description": "ID of plant to delete",
             "required": true,
+            "in": "path",
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "number"
             }
           }
         ],
         "responses": {
-          "204": {
-            "description": "Plant deleted",
-            "content": {}
+          "200": {
+            "description": "Availability retrieved successfully"
           },
-          "400": {
-            "description": "unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
+          "404": {
+            "description": "Availability not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get availability by ID",
+        "tags": [
+          "Availabilities"
+        ]
+      },
+      "put": {
+        "operationId": "AvailabilitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
             }
           }
-        }
-      }
-    }
-  },
-  "webhooks": {
-    "/plant/webhook": {
-      "post": {
-        "description": "Information about a new plant added to the store",
+        ],
         "requestBody": {
-          "description": "Plant added to the store",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewPlant"
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                  },
+                  "hours": {
+                    "type": "object",
+                    "example": {
+                      "mon": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "tue": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "wed": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "thu": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ],
+                      "fri": [
+                        {
+                          "start": "09:00",
+                          "end": "18:00"
+                        }
+                      ]
+                    }
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "example": "2025-12-25"
+                        },
+                        "closed": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "timezone",
+                  "hours"
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Return a 200 status to indicate that the data was received successfully"
+            "description": "Availability updated successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Availability not found"
           }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Plant": {
-        "required": [
-          "name"
+        },
+        "security": [
+          {
+            "bearer": []
+          }
         ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "description": "The name of the plant",
-            "type": "string"
-          },
-          "tag": {
-            "description": "Tag to specify the type",
-            "type": "string"
-          }
-        }
+        "summary": "Update availability by ID",
+        "tags": [
+          "Availabilities"
+        ]
       },
-      "NewPlant": {
-        "allOf": [
+      "delete": {
+        "operationId": "AvailabilitiesController_remove",
+        "parameters": [
           {
-            "$ref": "#/components/schemas/Plant"
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Availability deleted successfully"
           },
+          "404": {
+            "description": "Availability not found"
+          }
+        },
+        "security": [
           {
-            "required": [
-              "id"
-            ],
-            "type": "object",
-            "properties": {
-              "id": {
-                "description": "Identification number of the plant",
-                "type": "integer",
-                "format": "int64"
+            "bearer": []
+          }
+        ],
+        "summary": "Delete availability by ID",
+        "tags": [
+          "Availabilities"
+        ]
+      }
+    },
+    "/api/v1/store-hours": {
+      "post": {
+        "operationId": "StoreHoursController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "string",
+                    "example": "123"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Kolkata"
+                  },
+                  "hours": {
+                    "type": "object",
+                    "example": {
+                      "mon": [
+                        {
+                          "open": "09:00",
+                          "close": "18:00"
+                        }
+                      ],
+                      "tue": [
+                        {
+                          "open": "09:00",
+                          "close": "18:00"
+                        }
+                      ]
+                    }
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "example": "2025-12-25"
+                        },
+                        "closed": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
+        },
+        "responses": {
+          "201": {
+            "description": "Store hours created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create store hours",
+        "tags": [
+          "Store Hours"
         ]
       },
-      "Error": {
-        "required": [
-          "error",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "message": {
-            "type": "string"
+      "get": {
+        "operationId": "StoreHoursController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
           }
-        }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all store hours",
+        "tags": [
+          "Store Hours"
+        ]
       }
     },
+    "/api/v1/store-hours/{id}": {
+      "get": {
+        "operationId": "StoreHoursController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get store hours by ID",
+        "tags": [
+          "Store Hours"
+        ]
+      },
+      "put": {
+        "operationId": "StoreHoursController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "string",
+                    "example": "123"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Asia/Kolkata"
+                  },
+                  "hours": {
+                    "type": "object",
+                    "example": {
+                      "mon": [
+                        {
+                          "open": "09:00",
+                          "close": "18:00"
+                        }
+                      ],
+                      "tue": [
+                        {
+                          "open": "09:00",
+                          "close": "18:00"
+                        }
+                      ]
+                    }
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "example": "2025-12-25"
+                        },
+                        "closed": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Store hours updated successfully"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Store hours not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update store hours by ID",
+        "tags": [
+          "Store Hours"
+        ]
+      },
+      "delete": {
+        "operationId": "StoreHoursController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete store hours by ID",
+        "tags": [
+          "Store Hours"
+        ]
+      }
+    },
+    "/api/v1/bookings": {
+      "post": {
+        "operationId": "BookingsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "number",
+                    "example": 1
+                  },
+                  "serviceId": {
+                    "type": "number",
+                    "example": 2
+                  },
+                  "assigneeUserId": {
+                    "type": "number",
+                    "example": 5
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2025-11-03T10:00:00+05:30",
+                    "description": "Booking start time in ISO 8601 format with timezone offset. Must be a future date/time."
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2025-11-03T10:30:00+05:30",
+                    "description": "Optional. If omitted, end time is auto-calculated from start using durationMinutes (if provided) or the service default duration."
+                  },
+                  "durationMinutes": {
+                    "type": "number",
+                    "example": 45,
+                    "description": "Optional. Overrides the service default duration for this booking."
+                  },
+                  "attendee": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "Prospect Name"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "prospect@example.com"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "example": "+91-XXXXXXXXXX"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "teamId",
+                  "serviceId",
+                  "start",
+                  "attendee"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "team_id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "service_id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "assignee_user_id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2025-11-18T10:00:00+05:30",
+                      "description": "Booking start time in team timezone with offset"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2025-11-18T10:30:00+05:30",
+                      "description": "Booking end time in team timezone with offset"
+                    },
+                    "attendee": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "example": "Prospect Name"
+                          },
+                          "email": {
+                            "type": "string",
+                            "example": "prospect@example.com"
+                          },
+                          "phone": {
+                            "type": "string",
+                            "example": "+91-XXXXXXXXXX"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "cancelled"
+                      ],
+                      "example": "active"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "example": "Asia/Kolkata",
+                      "description": "Team timezone - all times are displayed in this timezone"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new booking",
+        "tags": [
+          "Bookings"
+        ]
+      },
+      "get": {
+        "operationId": "BookingsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of all bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "team_id": {
+                        "type": "number"
+                      },
+                      "service_id": {
+                        "type": "number"
+                      },
+                      "assignee_user_id": {
+                        "type": "number"
+                      },
+                      "start": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Booking start time in team timezone with offset"
+                      },
+                      "end": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Booking end time in team timezone with offset"
+                      },
+                      "attendee": {
+                        "type": "array"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "active",
+                          "cancelled"
+                        ]
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "description": "Team timezone - all times are displayed in this timezone"
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all bookings",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}": {
+      "get": {
+        "operationId": "BookingsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "team_id": {
+                      "type": "number"
+                    },
+                    "service_id": {
+                      "type": "number"
+                    },
+                    "assignee_user_id": {
+                      "type": "number"
+                    },
+                    "start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Booking start time in team timezone with offset"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Booking end time in team timezone with offset"
+                    },
+                    "attendee": {
+                      "type": "array"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "cancelled"
+                      ]
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "Team timezone - all times are displayed in this timezone"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get booking by ID",
+        "tags": [
+          "Bookings"
+        ]
+      },
+      "delete": {
+        "operationId": "BookingsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete booking",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/cancel": {
+      "put": {
+        "operationId": "BookingsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking cancelled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Booking cancelled successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Booking start time in team timezone with offset"
+                        },
+                        "end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Booking end time in team timezone with offset"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "cancelled"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "Team timezone - all times are displayed in this timezone"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel booking by ID",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/reschedule": {
+      "put": {
+        "operationId": "BookingsController_reschedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2025-11-03T14:00:00+05:30",
+                    "description": "New booking start time in ISO 8601 format with timezone offset. Must be a future date/time."
+                  }
+                },
+                "required": [
+                  "start"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booking rescheduled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Booking rescheduled successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Booking start time in team timezone with offset"
+                        },
+                        "end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Booking end time in team timezone with offset"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "cancelled"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "Team timezone - all times are displayed in this timezone"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or booking is cancelled"
+          },
+          "404": {
+            "description": "Booking not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reschedule booking by ID",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Schedmarket API",
+    "description": "API documentation for Schedmarket API",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
     "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateTeamDto": {
+        "type": "object",
+        "properties": {}
       }
     }
   }
